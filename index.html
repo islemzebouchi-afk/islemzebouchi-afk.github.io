@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tools Hub | مركز الأدوات العالمي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #09090b; --main-bg: #f4f7fa; --accent-blue: #3b82f6;
+            --card-white: #ffffff; --text-dark: #18181b; --text-gray: #71717a; --border: #e4e4e7;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; transition: 0.3s; }
+        body { background: var(--main-bg); color: var(--text-dark); padding: 40px; min-height: 100vh; display: flex; flex-direction: column; }
+
+        .hero-header { margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        .hero-header h1 { font-size: 2.8rem; font-weight: 800; color: var(--sidebar-bg); letter-spacing: -1px; }
+        .hero-header p { color: var(--text-gray); font-size: 1.1rem; margin-top: 5px; }
+
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; flex-grow: 1; }
+        .tool-card { 
+            background: var(--card-white); padding: 25px; border-radius: 28px; 
+            border: 1px solid var(--border); position: relative; cursor: pointer; 
+        }
+        .tool-card:hover { transform: translateY(-8px); border-color: var(--accent-blue); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .tool-card i.main-icon { font-size: 2.2rem; margin-bottom: 15px; display: block; }
+        .fav-star { position: absolute; top: 20px; right: 20px; color: #facc15; font-size: 1rem; }
+
+        .tool-execution-area { 
+            background: white; padding: 40px; border-radius: 30px; 
+            border: 1px solid var(--border); margin-top: 30px; display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        input, select { width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid var(--border); background: var(--main-bg); font-size: 1rem; outline: none; }
+        .action-btn { width: 100%; padding: 16px; background: var(--accent-blue); color: white; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .result-display { margin-top: 20px; padding: 20px; background: #f0f7ff; border-radius: 15px; border-right: 6px solid var(--accent-blue); display: none; }
+
+        footer { margin-top: 60px; padding: 40px; border-top: 1px solid var(--border); text-align: center; background: white; border-radius: 30px 30px 0 0; }
+        .footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 15px; }
+        .footer-links a { text-decoration: none; color: var(--accent-blue); font-weight: 600; font-size: 0.9rem; }
+   
+    /* تصحيح الوضع الليلي الشامل */
+body.dark-mode {
+    --main-bg: #0f172a;       /* خلفية الموقع غامقة */
+    --card-white: #1e293b;    /* الكروت أفتح قليلاً */
+    --text-dark: #f8fafc;     /* العناوين الكبيرة بيضاء واضحة */
+    --text-gray: #cbd5e1;     /* الوصف رمادي فاتح مقروء */
+    --border: #334155;        /* الحدود ناعمة وغامقة */
+}
+
+/* تصحيح العناوين والفوتر خصيصاً في الوضع الليلي */
+body.dark-mode .hero-header h1, 
+body.dark-mode .hero-header p,
+body.dark-mode footer h3,
+body.dark-mode footer p {
+    color: var(--text-dark) !important;
+}
+
+body.dark-mode footer {
+    background: #1e293b !important; /* تحويل الفوتر للون الغامق */
+    border-top-color: var(--border);
+}
+
+body.dark-mode .tool-card {
+    background: var(--card-white);
+}
+
+body.dark-mode .tool-execution-area {
+    background: #1e293b;
+    color: white;
+}
+
+body.dark-mode input, body.dark-mode select {
+    background: #334155;
+    color: white;
+    border-color: #475569;
+}
+   
+
+
+/* زر التبديل العائم */
+.theme-toggle {
+    position: fixed;
+    bottom: 30px;
+    left: 30px; /* جهة اليسار لكي لا يغطي محتوى العربي */
+    width: 50px;
+    height: 50px;
+    background: var(--accent-blue);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    border: none;
+    font-size: 1.2rem;
+}
+   </style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8986146764049420"
+     crossorigin="anonymous"></script>
+
+</head>
+<body>
+
+    <header class="hero-header">
+        <h1 id="main-title">أدوات الذكاء الاحترافية</h1>
+        <p id="main-desc">مجموعة أدوات ذكية ودقيقة لخدمتكم يومياً.</p>
+    </header>
+
+   <button class="theme-toggle" onclick="toggleDarkMode()" id="theme-btn">
+    <i class="fas fa-moon"></i>
+</button>
+    
+<div class="tools-grid">
+        <div class="tool-card" onclick="openTool('health-ui')">
+            <i class="fas fa-star fav-star"></i>
+            <i class="fas fa-heartbeat main-icon" style="color: #ef4444;"></i>
+            <h3 id="t1-title">حاسبة الرشاقة</h3>
+            <p id="t1-desc" style="color:var(--text-gray); font-size:0.8rem;">تحليل BMI وخطة غذائية.</p>
+        </div>
+
+        <div class="tool-card" onclick="openTool('inv-ui')">
+            <i class="fas fa-star fav-star"></i>
+            <i class="fas fa-boxes main-icon" style="color: #8b5cf6;"></i>
+            <h3 id="t2-title">مدير الأرباح</h3>
+            <p id="t2-desc" style="color:var(--text-gray); font-size:0.8rem;">حساب صافي أرباح المخازن.</p>
+        </div>
+
+        <div class="tool-card" onclick="openTool('unit-ui')">
+            <i class="fas fa-star fav-star"></i>
+            <i class="fas fa-exchange-alt main-icon" style="color: #3b82f6;"></i>
+            <h3 id="t3-title">محول الوحدات</h3>
+            <p id="t3-desc" style="color:var(--text-gray); font-size:0.8rem;">تحويل الأوزان والمسافات.</p>
+        </div>
+
+        <div class="tool-card" onclick="openTool('curr-ui')">
+            <i class="fas fa-star fav-star"></i>
+            <i class="fas fa-dollar-sign main-icon" style="color: #10b981;"></i>
+            <h3 id="t4-title">محول العملات</h3>
+            <p id="t4-desc" style="color:var(--text-gray); font-size:0.8rem;">تحويل فوري بين العملات العالمية.</p>
+      </div>
+    
+    <div class="tool-card" onclick="openTool('pass-ui')">
+    <i class="fas fa-star fav-star"></i>
+    <i class="fas fa-shield-alt main-icon" style="color: #10b981;"></i>
+    <h3 id="t6-title">مولد كلمات المرور</h3>
+    <p id="t6-desc" style="color:var(--text-gray); font-size:0.8rem;">أنشئ كلمات مرور قوية وغير قابلة للاختراق بنقرة واحدة.</p>
+</div>
+    
+    </div>
+
+   <section id="health-ui" class="tool-execution-area">
+    <h2 id="h-work-title">📊 تحليل BMI</h2>
+    <div class="input-group">
+        <label id="lbl-h-w">الوزن (كغ):</label>
+        <input type="number" id="w" placeholder="70">
+    </div>
+    <div class="input-group">
+        <label id="lbl-h-h">الطول (سم):</label>
+        <input type="number" id="h" placeholder="175">
+    </div>
+    <button id="btn-h-run" class="action-btn" onclick="runHealth()">احسب الآن</button>
+    <div id="h-res" class="result-display"></div>
+</section>
+
+    <section id="inv-ui" class="tool-execution-area">
+    <h2 id="i-work-title">💰 حساب الأرباح</h2>
+    
+    <div class="input-group">
+        <label id="lbl-i-buy">سعر الشراء:</label> <input type="number" id="buy" placeholder="0.00">
+    </div>
+
+    <div class="input-group">
+        <label id="lbl-i-sell">سعر البيع:</label> <input type="number" id="sell" placeholder="0.00">
+    </div>
+
+    <div class="input-group">
+        <label id="lbl-i-qty">الكمية المتوفرة:</label> <input type="number" id="qty" placeholder="1">
+    </div>
+
+    <button id="btn-i-run" class="action-btn" onclick="runInv()">تحليل الأرباح</button>
+    <div id="i-res" class="result-display"></div>
+</section>
+
+    <section id="unit-ui" class="tool-execution-area">
+        <h2 id="u-work-title">🔄 محول الوحدات</h2>
+        <label id="lbl-u-val">القيمة:</label>
+<input type="number" id="unit-val" placeholder="0.00">
+        <select id="unit-type">
+    <optgroup id="opt-u-1" label="الطول والمسافة">
+        <option value="km-m">Kilometers to Meters</option>
+        <option value="in-cm">Inches to Centimeters</option>
+        <option value="ft-m">Feet to Meters</option>
+    </optgroup>
+    <optgroup id="opt-u-2" label="الأوزان">
+        <option value="kg-lb">Kilograms to Pounds</option>
+        <option value="lb-kg">Pounds to Kilograms</option>
+    </optgroup>
+    <optgroup id="opt-u-3" label="الحرارة (Temperature)">
+        <option value="c-f">Celsius to Fahrenheit</option>
+        <option value="f-c">Fahrenheit to Celsius</option>
+    </optgroup>
+    <optgroup id="opt-u-4" label="المساحة (Area)">
+        <option value="m2-ft2">Square Meters to Square Feet</option>
+        <option value="ac-m2">Acre to Square Meters</option>
+    </optgroup>
+    <optgroup id="opt-u-5" label="البيانات (Data)">
+        <option value="gb-mb">Gigabytes to Megabytes</option>
+        <option value="tb-gb">Terabytes to Gigabytes</option>
+    </optgroup>
+</select>
+        <button id="btn-u-run" class="action-btn" onclick="runUnit()">تحويل</button>
+        <div id="u-res" class="result-display"></div>
+    </section>
+
+    <section id="curr-ui" class="tool-execution-area">
+    <h2 id="c-work-title">💵 محول العملات العالمي</h2>
+    
+    <label id="lbl-curr-val">المبلغ المراد تحويله:</label>
+    <input type="number" id="curr-val" placeholder="0.00">
+    
+    <label id="lbl-curr-type">اختر العملة:</label>
+    <select id="curr-type">
+        <optgroup label="العملات الأساسية" id="opt-grp-1">
+            <option value="usd-dzd">USD to DZD (البنك)</option>
+            <option value="eur-dzd">EUR to DZD (سكوار)</option>
+            <option value="dzd-eur">DZD to EUR</option>
+        </optgroup>
+        <optgroup label="عملات عربية ودولية" id="opt-grp-2">
+            <option value="sar-dzd">SAR to DZD (ريال سعودي)</option>
+            <option value="cad-dzd">CAD to DZD (دولار كندي)</option>
+            <option value="tnd-dzd">TND to DZD (دينار تونسي)</option>
+            <option value="try-dzd">TRY to DZD (ليرة تركية)</option>
+            <option value="gbp-dzd">GBP to DZD (جنيه إسترليني)</option>
+            <option value="aed-dzd">AED to DZD (درهم إماراتي)</option>
+            <option value="mad-dzd">MAD to DZD (درهم مغربي)</option>
+        </optgroup>
+    </select>
+
+    <button class="action-btn" id="btn-curr-run" onclick="runCurr()">تحويل الآن</button>
+    
+    <div id="curr-res" class="result-display"></div>
+</section>
+
+   <section id="pass-ui" class="tool-execution-area">
+    <h2 id="p-work-title">🔐 مولد كلمات السر</h2>
+    
+    <div class="input-group">
+        <label id="lbl-p-len">طول كلمة المرور:</label>
+        <input type="number" id="p-len" value="12" min="6" max="30">
+    </div>
+
+    <button id="btn-p-run" class="action-btn" onclick="generatePass()">إنشاء كلمة مرور</button>
+
+    <div class="result-container" style="display: flex; gap: 10px; margin-top: 15px;">
+        <div id="p-res" class="result-display" style="flex-grow: 1;">---</div>
+        <button id="btn-p-copy" class="copy-btn" onclick="copyPass()" style="display: none;">Copy 📋</button>
+    </div>
+</section>
+   
+   
+    <footer>
+        <h3>AI Tools Hub</h3>
+        <div class="footer-links">
+            <a href="about.html" id="link-about">من نحن</a>
+            <a href="privacy.html" id="link-privacy">سياسة الخصوصية</a>
+            <a href="terms.html" id="link-terms">شروط الاستخدام</a>
+            <a href="contact.html" id="link-contact">اتصل بنا</a>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.7rem; color: #94a3b8;">&copy; 2026 AI Tools Hub.</p>
+    </footer>
+
+    <script>
+        // 1. قاعدة بيانات اللغات الشاملة للأدوات الستة
+const translations = {
+    ar: {
+        title: "أدوات الذكاء الاحترافية",
+        desc: "مجموعة أدوات ذكية ودقيقة لخدمتكم يومياً.",
+        // ... تأكد من وجود كل النصوص العربية هنا ...
+        cWorkTitle: "💵 محول العملات العالمي",
+        cLabelVal: "المبلغ المراد تحويله:",
+        cLabelType: "اختر العملة:",
+        cBtnRun: "تحويل الآن",
+        opt1: "العملات الأساسية",
+        opt2: "عملات عربية ودولية"
+    },
+    en: {
+        title: "Professional AI Tools",
+        desc: "Smart and accurate tools for your daily needs.",
+        t1: "Health Calc", t1d: "BMI analysis and nutrition plans.",
+        t2: "Profit Manager", t2d: "Calculate warehouse net profits.",
+        t3: "Unit Converter", t3d: "Distance and weight conversion.",
+        t4: "Currency Calc", t4d: "Instant global currency conversion.",
+        t5: "Shipping Calc", t5d: "Calculate volumetric shipping weight.",
+        t6: "Password Gen", t6d: "Create secure and strong passwords.",
+        about: "About Us", privacy: "Privacy Policy", terms: "Terms", contact: "Contact Us",
+        btn: "Calculate Now", copy: "Copy 📋", dir: "ltr",
+        // دمج نصوص العملات هنا
+        cWorkTitle: "💵 Global Currency Converter",
+        cLabelVal: "Amount to convert:",
+        cLabelType: "Select Currency:",
+        cBtnRun: "Convert Now",
+        opt1: "Major Currencies",
+        opt2: "Arab & Global Currencies",
+    
+    // نصوص أداة كلمة المرور
+        pWorkTitle: "🔐 Secure Your Accounts",
+        pLabelLen: "Password Length:",
+        pBtnRun: "Generate Password",
+        
+        // نصوص أداة الصحة (BMI)
+        hWorkTitle: "📊 BMI Analysis",
+        hLabelW: "Weight (kg):",
+        hLabelH: "Height (cm):",
+        
+        // نصوص أداة الوحدات
+        uWorkTitle: "🔄 Unit Converter",
+        uLabelVal: "Value:",
+        uBtnRun: "Convert",
+    }
+};
+
+let currentLang = 'ar';
+
+// 2. عند تحميل الصفحة: اكتشاف اللغة والوضع الليلي
+window.onload = () => {
+    // 1. اكتشاف لغة المتصفح (مثلاً 'ar' أو 'en')
+    let userLang = navigator.language.split('-')[0]; 
+    
+    // 2. إذا لم تكن لغة المستخدم عربية أو إنجليزية، اجعلها إنجليزية كافتراضية
+    let finalLang = (userLang === 'ar' || userLang === 'en') ? userLang : 'en';
+    
+    // 3. تطبيق اللغة المكتشفة
+    applyLanguage(finalLang);
+    
+    // 4. تحديث أيقونة الوضع الليلي
+    if(typeof updateThemeIcon === 'function') updateThemeIcon(document.body.classList.contains('dark-mode'));
+};
+
+function applyLanguage(lang) {
+    const t = translations[lang];
+    if (!t) return;
+
+    // 1. ترجمة الواجهة الرئيسية (العنوان والوصف العلوي)
+    if(document.getElementById('main-title')) document.getElementById('main-title').innerText = t.title;
+    if(document.getElementById('main-desc')) document.getElementById('main-desc').innerText = t.desc;
+
+    // 2. ترجمة الكروت الستة (العناوين والوصف)
+    for(let i=1; i<=6; i++) {
+        if(document.getElementById(`t${i}-title`)) document.getElementById(`t${i}-title`).innerText = t[`t${i}`];
+        if(document.getElementById(`t${i}-desc`)) document.getElementById(`t${i}-desc`).innerText = t[`t${i}d`];
+        // ترجمة زر "احسب الآن" الموجود في كل كرت
+        const cardBtn = document.querySelector(`.card:nth-child(${i}) .btn-view`);
+        if(cardBtn) cardBtn.innerText = t.btn;
+    }
+
+    // 3. ترجمة "داخل" الأدوات (الجزء الذي كنت تحتاجه)
+    
+    // --- أداة كلمة المرور ---
+    if(document.getElementById('p-work-title')) document.getElementById('p-work-title').innerText = t.pWorkTitle;
+    if(document.getElementById('lbl-p-len')) document.getElementById('lbl-p-len').innerText = t.pLabelLen;
+    if(document.getElementById('btn-p-run')) document.getElementById('btn-p-run').innerText = t.pBtnRun;
+
+    // --- أداة العملات ---
+    if(document.getElementById('c-work-title')) document.getElementById('c-work-title').innerText = t.cWorkTitle;
+    if(document.getElementById('lbl-curr-val')) document.getElementById('lbl-curr-val').innerText = t.cLabelVal;
+    if(document.getElementById('lbl-curr-type')) document.getElementById('lbl-curr-type').innerText = t.cLabelType;
+    if(document.getElementById('btn-curr-run')) document.getElementById('btn-curr-run').innerText = t.cBtnRun;
+    if(document.getElementById('opt-grp-1')) document.getElementById('opt-grp-1').label = t.opt1;
+    if(document.getElementById('opt-grp-2')) document.getElementById('opt-grp-2').label = t.opt2;
+
+    // --- أداة الصحة (BMI) ---
+    if(document.getElementById('h-work-title')) document.getElementById('h-work-title').innerText = t.hWorkTitle;
+    if(document.getElementById('lbl-h-w')) document.getElementById('lbl-h-w').innerText = t.hLabelW;
+    if(document.getElementById('lbl-h-h')) document.getElementById('lbl-h-h').innerText = t.hLabelH;
+
+    // --- أداة الوحدات ---
+    if(document.getElementById('u-work-title')) document.getElementById('u-work-title').innerText = t.uWorkTitle;
+    if(document.getElementById('lbl-u-val')) document.getElementById('lbl-u-val').innerText = t.uLabelVal;
+    if(document.getElementById('btn-u-run')) document.getElementById('btn-u-run').innerText = t.uBtnRun;
+
+ // --- أداة الأرباح (Inventory) الشاملة ---
+    if(document.getElementById('i-work-title')) 
+        document.getElementById('i-work-title').innerText = (lang === 'ar' ? '💰 حساب الأرباح' : '💰 Profit Manager');
+    
+    // ترجمة العناوين الجانبية (Labels) - تأكد من وجود الـ IDs في الـ HTML
+    if(document.getElementById('lbl-i-buy')) 
+        document.getElementById('lbl-i-buy').innerText = (lang === 'ar' ? 'سعر الشراء:' : 'Purchase Price:');
+    if(document.getElementById('lbl-i-sell')) 
+        document.getElementById('lbl-i-sell').innerText = (lang === 'ar' ? 'سعر البيع:' : 'Selling Price:');
+    if(document.getElementById('lbl-i-qty')) 
+        document.getElementById('lbl-i-qty').innerText = (lang === 'ar' ? 'الكمية المتوفرة:' : 'Available Qty:');
+
+    // ترجمة الزر
+    if(document.getElementById('btn-i-run')) 
+        document.getElementById('btn-i-run').innerText = (lang === 'ar' ? 'تحليل الأرباح' : 'Analyze Profits');
+    
+    // --- زر النسخ (لأداة كلمة المرور) ---
+    if(document.getElementById('btn-p-copy')) document.getElementById('btn-p-copy').innerText = (lang === 'ar' ? 'نسخ 📋' : 'Copy 📋');
+ 
+ 
+ 
+    // 4. ترجمة الفوتر والروابط السفلية
+    if(document.getElementById('link-about')) document.getElementById('link-about').innerText = t.about;
+    if(document.getElementById('link-privacy')) document.getElementById('link-privacy').innerText = t.privacy;
+    if(document.getElementById('link-terms')) document.getElementById('link-terms').innerText = t.terms;
+    if(document.getElementById('link-contact')) document.getElementById('link-contact').innerText = t.contact;
+    
+    // 5. ضبط اتجاه الصفحة (يمين لليسار أو العكس)
+    document.documentElement.dir = t.dir;
+    document.documentElement.lang = lang;
+
+    // تحديث المتغير الحالي للغة
+    currentLang = lang;
+}
+// 3. دوام تبديل الأدوات والوضع الليلي
+function openTool(id) {
+    document.querySelectorAll('.tool-execution-area').forEach(a => a.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+    window.scrollTo({ top: document.getElementById(id).offsetTop - 50, behavior: 'smooth' });
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDark);
+    updateThemeIcon(isDark);
+}
+
+function updateThemeIcon(isDark) {
+    const btnIcon = document.querySelector('#theme-btn i');
+    if(btnIcon) btnIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+}
+
+// 4. منطق عمل الأدوات (Health, Profit, Unit, Currency, Shipping, Password)
+function runHealth() {
+    const w = parseFloat(document.getElementById('w').value);
+    const h = parseFloat(document.getElementById('h').value)/100;
+    if(!w || !h) return;
+    document.getElementById('h-res').style.display = 'block';
+    document.getElementById('h-res').innerHTML = `<h3>BMI: ${(w/(h*h)).toFixed(1)}</h3>`;
+}
+
+function runInv() {
+    const b = parseFloat(document.getElementById('buy').value);
+    const s = parseFloat(document.getElementById('sell').value);
+    const q = parseFloat(document.getElementById('qty').value);
+    document.getElementById('i-res').style.display = 'block';
+    document.getElementById('i-res').innerHTML = `<h3>Profit: ${(s-b)*q} ${translations[currentLang].curr || ''}</h3>`;
+}
+
+function runUnit() {
+    const val = parseFloat(document.getElementById('unit-val').value);
+    const type = document.getElementById('unit-type').value;
+    const resDiv = document.getElementById('u-res');
+    
+    if (isNaN(val)) {
+        resDiv.innerText = currentLang === 'ar' ? "يرجى إدخال قيمة صحيحة" : "Please enter a valid value";
+        return;
+    }
+
+    let result = 0;
+    let unitName = "";
+
+    switch (type) {
+        // حرارة
+        case "c-f": result = (val * 9/5) + 32; unitName = "°F"; break;
+        case "f-c": result = (val - 32) * 5/9; unitName = "°C"; break;
+        // مساحة
+        case "m2-ft2": result = val * 10.764; unitName = "sq ft"; break;
+        // بيانات
+        case "gb-mb": result = val * 1024; unitName = "MB"; break;
+        case "tb-gb": result = val * 1024; unitName = "GB"; break;
+        // أوزان ومسافات كندا
+        case "kg-lb": result = val * 2.20462; unitName = "lb"; break;
+        case "in-cm": result = val * 2.54; unitName = "cm"; break;
+    }
+
+    resDiv.innerText = `${result.toFixed(2)} ${unitName}`;
+}
+
+function runCurr() {
+    const v = parseFloat(document.getElementById('curr-val').value);
+    const type = document.getElementById('curr-type').value;
+    let rate = type === 'usd-dzd' ? 150 : (type === 'eur-dzd' ? 220 : 0.92);
+    document.getElementById('curr-res').style.display = 'block';
+    document.getElementById('curr-res').innerHTML = `<h3>Converted: ${(v * rate).toFixed(2)}</h3>`;
+}
+
+function runShipping() {
+    const l = parseFloat(document.getElementById('ship-l').value);
+    const w = parseFloat(document.getElementById('ship-w').value);
+    const h = parseFloat(document.getElementById('ship-h').value);
+    const f = parseFloat(document.getElementById('ship-factor').value);
+    document.getElementById('ship-res').style.display = 'block';
+    document.getElementById('ship-res').innerHTML = `<h3>Vol. Weight: ${((l*w*h)/f).toFixed(2)} Kg</h3>`;
+}
+
+function generatePass() {
+    const len = document.getElementById('pass-length').value;
+    let charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+    let retVal = "";
+    for (let i = 0; i < len; ++i) retVal += charset.charAt(Math.floor(Math.random() * charset.length));
+    document.getElementById('pass-res').style.display = 'block';
+    document.getElementById('final-pass').innerText = retVal;
+}
+
+function copyPass() {
+    // 1. نسخ النص
+    const passText = document.getElementById('final-pass').innerText;
+    navigator.clipboard.writeText(passText).then(() => {
+        
+        // 2. تحديد الرسالة حسب اللغة الحالية
+        const msg = (currentLang === 'ar') ? "تم النسخ بنجاح! ✅" : "Copied successfully! ✅";
+        
+        // 3. إظهار تنبيه بسيط (أو يمكنك تغيير نص الزر نفسه)
+        alert(msg); 
+    });
+}
+    </script>
+</body>
+</html>

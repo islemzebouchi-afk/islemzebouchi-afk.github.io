@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sitemap link (استبدل الرابط برابط موقعك على نيتليفاي)
+Sitemap: https://islemzebouchi-afk.github.io/ai-tools-hub/
